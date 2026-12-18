@@ -239,6 +239,7 @@ export default function App() {
           onSelectWeekIndex={setActiveWeekIndex}
           references={state.references}
           materials={DEMO_MATERIALS}
+          incomingMaterials={DEMO_INCOMING_MATERIALS}
           settings={state.settings}
           initialCustomerFilter={boardCustomerFilter}
           initialInspectReferenceId={boardInspectRefId}
