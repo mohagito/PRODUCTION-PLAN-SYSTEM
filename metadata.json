@@ -1,0 +1,6 @@
+{
+  "name": "PRODUCTION PLAN SYSTEM",
+  "description": "Advanced Planning and Scheduling (APS) platform for industrial manufacturing operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
