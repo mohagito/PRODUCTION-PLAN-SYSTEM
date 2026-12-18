@@ -62,7 +62,7 @@ export async function analyzeProductionPlan(payload: Record<string, unknown>): P
       '{"executiveSummary":"string","riskLevel":"low|medium|high|critical","findings":[{"severity":"info|warning|critical","title":"string","detail":"string","referenceCodes":["string"]}],"recommendations":[{"priority":"high|medium|low","title":"string","reason":"string","expectedImpact":"string","suggestedChanges":["string"]}],"dataGaps":["string"]}',
       'Limit findings to 8 and recommendations to 6. Be specific, concise and practical. Do not claim that a recommendation is feasible unless the supplied data supports it.'
     ].join(' '),
-    input: JSON.stringify(payload),
+    input: `Analyze the following production plan context. Return the complete analysis as valid JSON only.\n\n${JSON.stringify(payload)}`,
     text: { format: { type: 'json_object' } },
     max_output_tokens: 3000,
   });
