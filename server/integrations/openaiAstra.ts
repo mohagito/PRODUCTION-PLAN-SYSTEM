@@ -64,10 +64,27 @@ export async function analyzeProductionPlan(payload: Record<string, unknown>): P
     ].join(' '),
     input: `Analyze the following production plan context. Return the complete analysis as valid JSON only.\n\n${JSON.stringify(payload)}`,
     text: { format: { type: 'json_object' } },
-    max_output_tokens: 3000,
+    max_output_tokens: 6000,
   });
 
-  const text = response.output_text?.trim();
-  if (!text) throw new Error('Astra returned an empty planning analysis.');
-  return extractJson(text);
+  const outputText = response.output_text?.trim();
+  if (response.status !== 'completed') {
+    const reason = response.incomplete_details?.reason || response.status;
+    console.error('[Astra planning] Response did not complete:', {
+      status: response.status,
+      reason,
+      outputLength: outputText?.length || 0,
+    });
+    throw new Error(`Astra planning response did not complete (status: ${response.status}, reason: ${reason}). Please retry.`);
+  }
+  if (!outputText) throw new Error('Astra returned an empty planning analysis.');
+  try {
+    return JSON.parse(outputText);
+  } catch (error) {
+    console.error('[Astra planning] Completed response was not valid JSON:', {
+      error: error instanceof Error ? error.message : 'Unknown JSON parse error',
+      outputLength: outputText.length,
+    });
+    throw new Error('Astra completed the analysis but returned JSON that could not be parsed. Check the server terminal for diagnostic details.');
+  }
 }
