@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AstraPlanningInsights } from './AstraPlanningInsights';
 import {
   AlertTriangle,
   Calendar,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import type {
   DisplayMode,
+  IncomingMaterialDelivery,
   MaterialItem,
   PlanStatus,
   PlanningViewMode,
@@ -41,6 +43,7 @@ interface PlanningBoardViewProps {
   onSelectWeekIndex: (idx: number) => void;
   references: ReferenceItem[];
   materials: MaterialItem[];
+  incomingMaterials: IncomingMaterialDelivery[];
   settings: PlantSettings;
   initialCustomerFilter?: string;
   initialInspectReferenceId?: string | null;
@@ -78,6 +81,7 @@ export function PlanningBoardView({
   onSelectWeekIndex,
   references,
   materials,
+  incomingMaterials,
   settings,
   initialCustomerFilter = 'All',
   initialInspectReferenceId = null,
@@ -324,6 +328,14 @@ export function PlanningBoardView({
           </button>
         </div>
       </div>
+
+      <AstraPlanningInsights
+        activeWeek={activeWeek}
+        references={references}
+        materials={materials}
+        incomingMaterials={incomingMaterials}
+        settings={settings}
+      />
 
       {/* Compact Executive Totals Strip */}
       <div className="bg-white border border-slate-200 rounded-lg px-5 py-3.5 grid grid-cols-2 md:grid-cols-5 gap-4 divide-y md:divide-y-0 md:divide-x divide-slate-200">
