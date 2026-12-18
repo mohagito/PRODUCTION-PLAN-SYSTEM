@@ -101,6 +101,7 @@ export async function notifyServerDocumentUpload(payload: {
 export async function pingServerAssistantScaffold(prompt: string): Promise<{
   connected: boolean;
   targetModel: string;
+  answer?: string;
 } | null> {
   try {
     const res = await fetch('/api/ai/assistant', {
@@ -113,6 +114,7 @@ export async function pingServerAssistantScaffold(prompt: string): Promise<{
     return {
       connected: Boolean(data.connected),
       targetModel: String(data.targetModel || 'gpt-6.3-astra'),
+      answer: typeof data.answer === 'string' ? data.answer : undefined,
     };
   } catch {
     return null;

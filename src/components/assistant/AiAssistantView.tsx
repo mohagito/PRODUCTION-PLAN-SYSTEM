@@ -79,24 +79,35 @@ export function AiAssistantView({
     setInput('');
     setIsResponding(true);
 
-    // Ping server scaffold to verify /api/ai/assistant route while executing honest local demo engine
-    await pingServerAssistantScaffold(trimmed);
-
-    window.setTimeout(() => {
+    try {
+      const live = await pingServerAssistantScaffold(trimmed);
+      const response: AssistantMessage = live?.connected && live.answer
+        ? {
+            id: `astra-${Date.now()}`,
+            role: 'assistant',
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            content: live.answer,
+          }
+        : buildDemoAssistantResponse(trimmed, {
+            activeWeek,
+            references,
+            materials,
+            incomingMaterials,
+            documents,
+            settings,
+          });
+      setMessages((prev) => [...prev, response]);
+    } catch {
       const response = buildDemoAssistantResponse(trimmed, {
-        activeWeek,
-        references,
-        materials,
-        incomingMaterials,
-        documents,
-        settings,
+        activeWeek, references, materials, incomingMaterials, documents, settings,
       });
       setMessages((prev) => [...prev, response]);
+    } finally {
       setIsResponding(false);
       window.setTimeout(() => {
         scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
       }, 40);
-    }, 360);
+    }
   };
 
   const handleResetConversation = () => {
