@@ -63,7 +63,8 @@ export async function analyzeProductionPlan(payload: Record<string, unknown>): P
       'Limit findings to 8 and recommendations to 6. Be specific, concise and practical. Do not claim that a recommendation is feasible unless the supplied data supports it.'
     ].join(' '),
     input: JSON.stringify(payload),
-    max_output_tokens: 2200,
+    text: { format: { type: 'json_object' } },
+    max_output_tokens: 3000,
   });
 
   const text = response.output_text?.trim();
