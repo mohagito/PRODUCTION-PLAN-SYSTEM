@@ -56,6 +56,7 @@ export async function analyzeProductionPlan(payload: Record<string, unknown>): P
       'Analyze the provided current-week plan. The application has already calculated quantities, statuses, material balances and shift-capacity summaries; treat those calculations as authoritative.',
       'Identify production risks, objective gaps, overloaded shifts, material shortages, delivery risks, uneven allocations, priority conflicts and useful improvements.',
       'Never invent missing data. If capacity or calendar configuration is incomplete, explicitly state that feasibility cannot be confirmed.',
+      'The supplied material figures are inventory snapshots (on-hand minus reserved) and are NOT a deterministic BOM-exploded material requirement calculation. Do not declare a material shortage against production demand unless an authoritative BOM demand calculation is explicitly included in the input.',
       'Do not modify the plan. Recommendations are proposals only and require human approval.',
       'Return ONLY valid JSON with this exact structure:',
       '{"executiveSummary":"string","riskLevel":"low|medium|high|critical","findings":[{"severity":"info|warning|critical","title":"string","detail":"string","referenceCodes":["string"]}],"recommendations":[{"priority":"high|medium|low","title":"string","reason":"string","expectedImpact":"string","suggestedChanges":["string"]}],"dataGaps":["string"]}',
