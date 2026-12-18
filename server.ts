@@ -4,7 +4,11 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getSupabaseStatus } from './server/integrations/supabase.ts';
-import { getOpenAIAstraStatus } from './server/integrations/openaiAstra.ts';
+import {
+  analyzeProductionPlan,
+  askAstra,
+  getOpenAIAstraStatus,
+} from './server/integrations/openaiAstra.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,36 +20,64 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '5mb' }));
 
-  // Clean server-side integration endpoints prepared for Supabase & OpenAI GPT-6.3 Astra
   app.get('/api/integrations/status', (_req, res) => {
     res.json({
       platform: 'PRODUCTION PLAN SYSTEM',
-      environmentMode: 'demo',
+      environmentMode: getOpenAIAstraStatus().configured ? 'live' : 'demo',
       supabase: getSupabaseStatus(),
       openai: getOpenAIAstraStatus(),
       timestamp: new Date().toISOString(),
     });
   });
 
-  // Server-side AI assistant endpoint scaffold (no live LLM call yet — demo contract)
-  app.post('/api/ai/assistant', (req, res) => {
+  app.post('/api/ai/assistant', async (req, res) => {
     const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
     if (!prompt) {
       res.status(400).json({ error: 'Prompt is required.' });
       return;
     }
+    if (prompt.length > 12000) {
+      res.status(413).json({ error: 'Prompt is too long. Please shorten your question.' });
+      return;
+    }
 
-    const astra = getOpenAIAstraStatus();
-    res.status(200).json({
-      mode: 'demo',
-      connected: false,
-      targetModel: astra.targetModel,
-      message:
-        'Server endpoint /api/ai/assistant is ready for OpenAI GPT-6.3 Astra integration. Client is currently running local demo calculations.',
-    });
+    try {
+      const answer = await askAstra(prompt);
+      res.json({
+        mode: 'live',
+        connected: true,
+        targetModel: getOpenAIAstraStatus().targetModel,
+        answer,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Astra request failed.';
+      const status = message.includes('not configured') ? 503 : 502;
+      res.status(status).json({ mode: 'error', connected: false, error: message });
+    }
   });
 
-  // Server-side Knowledge Center document upload metadata endpoint scaffold
+  app.post('/api/ai/planning/analyze', async (req, res) => {
+    const payload = req.body?.context;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      res.status(400).json({ error: 'A planning context object is required.' });
+      return;
+    }
+
+    try {
+      const analysis = await analyzeProductionPlan(payload as Record<string, unknown>);
+      res.json({
+        mode: 'live',
+        connected: true,
+        targetModel: getOpenAIAstraStatus().targetModel,
+        analysis,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Planning analysis failed.';
+      const status = message.includes('not configured') ? 503 : 502;
+      res.status(status).json({ mode: 'error', connected: false, error: message });
+    }
+  });
+
   app.post('/api/knowledge/documents', (req, res) => {
     const { name, category, sizeBytes } = req.body ?? {};
     if (!name || !category) {
