@@ -27,12 +27,12 @@ export function getOpenAIAstraStatus(): OpenAIAstraStatus {
 }
 
 function extractJson(text: string): unknown {
-  const trimmed = text.trim();
-  const unfenced = trimmed.replace(/^\`\`\`(?:json)?\s*/i, '').replace(/\s*\`\`\`$/, '');
-  const first = unfenced.indexOf('{');
-  const last = unfenced.lastIndexOf('}');
-  if (first < 0 || last <= first) throw new Error('Astra returned an unreadable analysis. Please retry.');
-  return JSON.parse(unfenced.slice(first, last + 1));
+  const first = text.indexOf('{');
+  const last = text.lastIndexOf('}');
+  if (first < 0 || last <= first) {
+    throw new Error('Astra returned an unreadable analysis. Please retry.');
+  }
+  return JSON.parse(text.slice(first, last + 1));
 }
 
 export async function askAstra(prompt: string): Promise<string> {
