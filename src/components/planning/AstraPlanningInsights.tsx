@@ -59,7 +59,7 @@ export function AstraPlanningInsights({ activeWeek, references, materials, incom
         actual: rows.reduce((sum, row) => sum + row.actual, 0),
         remaining: rows.reduce((sum, row) => sum + row.remaining, 0),
       },
-      shiftSummaries: SHIFT_SLOTS.map(({ slot, label }) => ({ slot, label, ...shiftSummaries[slot] })),
+      shiftSummaries: SHIFT_SLOTS.map(({ slot, label }) => ({ ...shiftSummaries[slot], slot, label })),
       references: rows,
       materials: materials.map((m) => ({
         code: m.code, name: m.name, category: m.category, unit: m.unit,
